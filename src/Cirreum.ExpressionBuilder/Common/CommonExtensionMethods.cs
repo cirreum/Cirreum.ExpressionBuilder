@@ -35,6 +35,18 @@ public static class CommonExtensionMethods {
 		return Expression.AndAlso(memberIsNotNull, expression);
 	}
 
+	// Trim is used because query providers translate it.
+	internal static MethodCallExpression Trimmed(this MemberExpression member) =>
+		Expression.Call(member, typeof(string).GetMethod(nameof(string.Trim), Type.EmptyTypes)!);
+
+	// The item type of the list may be nullable when the member is not, and the other way around.
+	internal static MethodCallExpression IsIn(this MemberExpression member, ConstantExpression list) {
+		var type = list.Type;
+		var itemType = type.GetGenericArguments()[0];
+		Expression item = member.Type == itemType ? member : Expression.Convert(member, itemType);
+		return Expression.Call(list, type.GetMethod("Contains", [itemType])!, item);
+	}
+
 	/// <summary>
 	/// Checks if an object is a generic list.
 	/// </summary>

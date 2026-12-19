@@ -1,10 +1,9 @@
-﻿namespace Cirreum.ExpressionBuilder;
+namespace Cirreum.ExpressionBuilder;
 
 using Cirreum.ExpressionBuilder.Common;
 using System;
 using System.Collections;
 using System.Linq.Expressions;
-using System.Reflection;
 
 /// <summary>
 /// Operation representing a list "Contains" method call.
@@ -21,25 +20,7 @@ public class In : OperatorBase {
 			throw new ArgumentException("The 'In' operation only supports lists as parameters.");
 		}
 
-		var type = constant1.Value.GetType();
-		var inInfo = type.GetMethod("Contains", [type.GetGenericArguments()[0]])!;
-
-		return GetExpressionHandlingNullables(member, constant1, type, inInfo) ?? Expression.Call(constant1, inInfo, member);
-	}
-
-	private static MethodCallExpression? GetExpressionHandlingNullables(MemberExpression member,
-		ConstantExpression constant1,
-		Type type,
-		MethodInfo inInfo) {
-
-		var listUnderlyingType = Nullable.GetUnderlyingType(type.GetGenericArguments()[0]);
-		var memberUnderlingType = Nullable.GetUnderlyingType(member.Type);
-
-		if (listUnderlyingType is not null && memberUnderlingType is null && member.Expression is not null) {
-			return Expression.Call(constant1, inInfo, member.Expression);
-		}
-
-		return null;
+		return member.IsIn(constant1);
 
 	}
 

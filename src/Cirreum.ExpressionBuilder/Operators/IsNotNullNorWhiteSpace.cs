@@ -15,11 +15,8 @@ public class IsNotNullNorWhiteSpace : OperatorBase {
 
 	/// <inheritdoc />
 	public override Expression GetExpression(MemberExpression member, ConstantExpression constant1, ConstantExpression constant2) {
-		Expression exprNull = Expression.Constant(null);
-		Expression exprEmpty = Expression.Constant(string.Empty);
-		return Expression.AndAlso(
-			Expression.NotEqual(member, exprNull),
-			Expression.NotEqual(member, exprEmpty));
+		return Expression.NotEqual(member.Trimmed(), Expression.Constant(string.Empty))
+			.AddNullCheck(member);
 	}
 
 	public override Expression GetExpression(Expression member, ConstantExpression constant1, ConstantExpression constant2) {

@@ -4,17 +4,17 @@
 [![NuGet Downloads](https://img.shields.io/nuget/dt/Cirreum.ExpressionBuilder.svg?style=flat-square)](https://www.nuget.org/packages/Cirreum.ExpressionBuilder/)
 [![GitHub Release](https://img.shields.io/github/v/release/cirreum/Cirreum.ExpressionBuilder?style=flat-square)](https://github.com/cirreum/Cirreum.ExpressionBuilder/releases)
 
-A powerful, fluent C# library for dynamically building LINQ expressions and lambda functions. Build complex queries programmatically with compile-time safety and runtime flexibility.
+A powerful, fluent C# library for dynamically building LINQ expressions and lambda functions. Build complex queries programmatically from property names and values known only at run time.
 
 ## Features
 
 - **Fluent API**: Intuitive, chainable syntax for building complex filters
-- **Type Safety**: Compile-time checking with generic type constraints
+- **Checked Types**: A value or operator that does not suit the property fails when the filter is built
 - **Dynamic Querying**: Build expressions from user input, configuration, or runtime conditions
 - **Null Safety**: Automatic null-checking prevents runtime exceptions
 - **Collection Support**: Query nested collections and complex object graphs
 - **Extensible**: Create custom operators for domain-specific filtering
-- **Database Ready**: Works seamlessly with Entity Framework and other ORMs
+- **Query Providers**: Converts to an expression tree for `IQueryable`, within the limits of the provider
 - **Client-Side Ready**: Perfect for Blazor and other client-side scenarios where dynamic filtering needs to be built from user input
 
 ## Quick Start
@@ -60,9 +60,11 @@ The library uses a simple convention for referencing properties:
 |---------|---------|-------------|
 | `PropertyName` | `"Age"` | Direct property access |
 | `Parent.Property` | `"Department.Name"` | Nested object properties |
-| `Collection[Property]` | `"Contacts[Email]"` | Properties of collection items |
+| `Collection[Property]` | `"Contacts[Email]"` | Any item of the collection matches |
 
 ## Supported Operations
+
+Text is compared without regard to case, except by `IsEmpty`, `IsNotEmpty`, `In` and `NotIn`.
 
 ### Text Operations
 
@@ -80,9 +82,12 @@ The library uses a simple convention for referencing properties:
 - `LessThan`, `LessThanOrEqualTo`
 - `Between`
 
+A range comparison (`GreaterThan`, `LessThan`, `Between` and so on) with a blank (`null`) value matches nothing.
+`NotEqualTo` and `DoesNotContain` leave out a row whose own value is `null`.
+
 ### Collection Operations
 
-- `In`, `NotIn` (check if value exists in a list)
+- `In`, `NotIn` (check if a value exists in an array of values)
 
 ### Boolean Operations
 
@@ -98,15 +103,19 @@ public IQueryable<Product> FilterProducts(IQueryable<Product> products,
 {
     var filter = new Filter<Product>();
     
-    if (!string.IsNullOrEmpty(request.Category))
-        filter.By("Category", Operators.EqualTo, request.Category);
-    
-    if (request.MinPrice.HasValue)
-        filter.And.By("Price", Operators.GreaterThanOrEqualTo, request.MinPrice.Value);
-    
-    if (request.MaxPrice.HasValue)
-        filter.And.By("Price", Operators.LessThanOrEqualTo, request.MaxPrice.Value);
-    
+    // Statements are combined with And unless Or is used
+    if (request.CategoryId.HasValue) {
+        filter.By("CategoryId", Operators.EqualTo, request.CategoryId.Value);
+    }
+
+    if (request.MinPrice.HasValue) {
+        filter.By("Price", Operators.GreaterThanOrEqualTo, request.MinPrice.Value);
+    }
+
+    if (request.MaxPrice.HasValue) {
+        filter.By("Price", Operators.LessThanOrEqualTo, request.MaxPrice.Value);
+    }
+
     return products.Where(filter);
 }
 ```
@@ -132,47 +141,39 @@ var results = employees.Where(filter).ToList();
 Create domain-specific operators for specialized filtering:
 
 ```csharp
-public class IsWithinRadius : OperatorBase
+using Cirreum.ExpressionBuilder;
+using Cirreum.ExpressionBuilder.Common;
+using System.Linq.Expressions;
+
+public class IsMultipleOf : OperatorBase
 {
-    public IsWithinRadius() : base("IsWithinRadius", 2, TypeGroup.Number) { }
-    
-    public override Expression GetExpression(MemberExpression member, 
-                                           ConstantExpression lat, 
-                                           ConstantExpression lng)
-    {
-        // Implement distance calculation logic
-        // Return expression for: distance <= radius
-    }
+    public IsMultipleOf() : base("IsMultipleOf", 1, TypeGroup.Number) { }
+
+    public override Expression GetExpression(MemberExpression member, ConstantExpression constant1, ConstantExpression constant2) =>
+        this.GetExpression((Expression)member, constant1, constant2);
+
+    public override Expression GetExpression(Expression member, ConstantExpression constant1, ConstantExpression constant2) =>
+        Expression.Equal(
+            Expression.Modulo(member, constant1),
+            Expression.Constant(Convert.ChangeType(0, member.Type)));
 }
 
-// Register custom operator
-Operators.LoadOperators(new List<IOperator> { new IsWithinRadius() });
+// Register it once, at startup
+Operators.LoadOperators([new IsMultipleOf()]);
+
+filter.By("Quantity", new IsMultipleOf(), 5);
 ```
+## Query Providers
 
-## Entity Framework Integration
-
-Works seamlessly with EF Core for database queries:
-
-```csharp
-public async Task<List<Customer>> GetFilteredCustomersAsync(CustomerFilter filterRequest)
-{
-    var filter = new Filter<Customer>();
-    
-    if (!string.IsNullOrEmpty(filterRequest.City))
-        filter.By("Address.City", Operators.EqualTo, filterRequest.City);
-    
-    if (filterRequest.HasActiveOrders)
-        filter.And.By("Orders[Status]", Operators.EqualTo, OrderStatus.Active);
-    
-    return await context.Customers
-        .Where(filter)
-        .ToListAsync();
-}
-```
-
+A filter converts to an expression tree, so it can be passed to the `Where` method of an `IQueryable`. The provider has
+to be able to translate it. Entity Framework Core translates the number, date, boolean, null and list operations. It does
+**not** translate `EqualTo`, `NotEqualTo`, `Contains`, `DoesNotContain`, `StartsWith` and `EndsWith` on **text**, because they
+ignore case by means of `StringComparison`; such a query throws. Apply those to data already in memory, or write them in
+the query itself.
 ## Performance Considerations
 
-- Expressions are compiled once and can be reused
+- A `Filter<T>` is compiled each time it is converted to a delegate. To reuse it, keep the result:
+  `Func<Person, bool> predicate = filter;`
 - Use `IQueryable` interfaces for database queries to ensure server-side execution
 - Complex nested queries may benefit from database indexes on filtered properties
 
@@ -182,7 +183,7 @@ The library provides detailed exceptions for common issues:
 
 - `UnsupportedOperationException`: Operation not supported for the property type
 - `PropertyValueTypeMismatchException`: Type mismatch between property and filter value
-- `WrongNumberOfValuesException`: Incirreumect number of values for an operation
+- `WrongNumberOfValuesException`: Incorrect number of values for an operation
 
 ## Thread Safety
 

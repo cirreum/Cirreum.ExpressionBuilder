@@ -1,7 +1,7 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 	
 	<PropertyGroup>
-		<Description>An ExpresionBuilder Library.</Description>
+		<Description>Builds LINQ filter expressions at run time, for example from user input.</Description>
 		<PackageTags>cirreum,.net,blazor</PackageTags>
 	</PropertyGroup>
 

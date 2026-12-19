@@ -33,3 +33,30 @@ upgrade, a coordinated multi-repo rollout).
   filed only at the top surfaces after every rung it depends on has already shipped.
 
 ## Queued
+
+### Match rows without a value by "not equal" and "does not contain"
+
+**SemVer:** Major
+**Trigger:** 2.0 (.NET 11).
+**Noted:** 2026-12-19
+
+`NotEqualTo`, `DoesNotContain` and `NotIn` leave out rows whose own value is `null`, as SQL does. In a list on screen,
+people expect "does not contain X" to include them.
+
+### Compare DateOnly, TimeOnly and TimeSpan
+
+**SemVer:** Minor
+**Trigger:** 2.0 (.NET 11).
+**Noted:** 2026-12-19
+
+They support only `EqualTo` and `NotEqualTo`. Add them to the range operators.
+
+### Small corrections for the major
+
+**SemVer:** Major
+**Trigger:** 2.0 (.NET 11).
+**Noted:** 2026-12-19
+
+- Remove `[Serializable]` from the public types.
+- `Filter.ToString()` leaves out the connector between groups.
+- `char` is offered the text operators, and most of them throw for it.

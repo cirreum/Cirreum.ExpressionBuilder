@@ -22,6 +22,9 @@ internal class FilterBuilder {
 		foreach (var statementGroup in filter.Statements) {
 			var statementGroupConnector = Connector.And;
 			var partialExpr = GetPartialExpression(param, ref statementGroupConnector, statementGroup);
+			if (partialExpr == null) {
+				continue;
+			}
 			expression = expression == null ? partialExpr : CombineExpressions(expression, partialExpr, connector);
 			connector = statementGroupConnector;
 		}
@@ -46,18 +49,9 @@ internal class FilterBuilder {
 
 	#endregion Public Methods
 
-	#region Protected Methods
-
-	protected static Expression CheckIfParentIsNull(ParameterExpression param, string memberName) {
-		var parentMember = GetParentMember(param, memberName);
-		return Expression.Equal(parentMember, Expression.Constant(null));
-	}
-
-	#endregion Protected Methods
-
 	#region Private Methods
 
-	private static Expression GetPartialExpression(ParameterExpression param, ref Connector connector, IEnumerable<IFilterStatement> statementGroup) {
+	private static Expression? GetPartialExpression(ParameterExpression param, ref Connector connector, IEnumerable<IFilterStatement> statementGroup) {
 
 		Expression? expression = null;
 
@@ -67,7 +61,7 @@ internal class FilterBuilder {
 			connector = statement.Connector;
 		}
 
-		return expression!;
+		return expression;
 
 	}
 
@@ -79,22 +73,30 @@ internal class FilterBuilder {
 		return connector == Connector.And ? Expression.AndAlso(expr1, expr2) : Expression.OrElse(expr1, expr2);
 	}
 
-	private static MethodCallExpression ProcessListStatement(ParameterExpression param, IFilterStatement statement) {
+	private static Expression ProcessListStatement(ParameterExpression param, IFilterStatement statement) {
 
 		var basePropertyName = statement.PropertyId[..statement.PropertyId.LastIndexOf('[')];
 		var propertyName = statement.PropertyId[(statement.PropertyId.LastIndexOf('[') + 1)..].Replace("]", string.Empty);
 
-		var prop = param.Type.GetProperty(basePropertyName) ?? throw new InvalidOperationException($"Property Name '{basePropertyName}' was not found on Type '{param.Type.Name}'.");
-		var type = prop.PropertyType.GetGenericArguments()[0];
+		if (!basePropertyName.Contains('.') && param.Type.GetProperty(basePropertyName) is null) {
+			throw new InvalidOperationException($"Property Name '{basePropertyName}' was not found on Type '{param.Type.Name}'.");
+		}
+		var member = param.GetMemberExpression(basePropertyName);
+		var type = GetItemType(member.Type);
 		var listItemParam = Expression.Parameter(type, "i");
 
 		var lambda = Expression.Lambda(GetExpression(listItemParam, statement, propertyName), listItemParam);
-		var member = param.GetMemberExpression(basePropertyName);
 		var enumerableType = typeof(Enumerable);
 		var anyInfo = enumerableType.GetMethods(BindingFlags.Static | BindingFlags.Public).First(m => m.Name == "Any" && m.GetParameters().Length == 2);
 		anyInfo = anyInfo.MakeGenericMethod(type);
-		return Expression.Call(anyInfo, member, lambda);
+		return GetSafePropertyMember(param, basePropertyName, Expression.Call(anyInfo, member, lambda).AddNullCheck(member));
 	}
+
+	private static Type GetItemType(Type collectionType) =>
+		collectionType.GetInterfaces().Prepend(collectionType)
+			.FirstOrDefault(t => t.IsGenericType && t.GetGenericTypeDefinition() == typeof(IEnumerable<>))
+			?.GetGenericArguments()[0]
+		?? throw new InvalidOperationException($"Type '{collectionType.Name}' is not a collection.");
 
 	private static Expression GetExpression(ParameterExpression param, IFilterStatement statement, string? propertyName = null) {
 
@@ -114,13 +116,19 @@ internal class FilterBuilder {
 
 		var safeStringExpression = statement.Operator.GetExpression(member, constant1, constant2);
 		resultExpr = resultExpr != null ? Expression.AndAlso(resultExpr, safeStringExpression) : safeStringExpression;
-		resultExpr = GetSafePropertyMember(param, memberName, resultExpr);
 
-		if (statement.Operator.ExpectNullValues && memberName.Contains('.')) {
-			resultExpr = Expression.OrElse(CheckIfParentIsNull(param, memberName), resultExpr);
+		return statement.Operator.ExpectNullValues
+			? AcceptNullParents(param, memberName, resultExpr)
+			: GetSafePropertyMember(param, memberName, resultExpr);
+	}
+
+	// The value counts as null when anything above it is.
+	private static Expression AcceptNullParents(ParameterExpression param, string memberName, Expression expr) {
+		for (var index = memberName.LastIndexOf('.'); index > 0; index = memberName.LastIndexOf('.')) {
+			memberName = memberName[..index];
+			expr = Expression.OrElse(Expression.Equal(param.GetMemberExpression(memberName), Expression.Constant(null)), expr);
 		}
-
-		return resultExpr;
+		return expr;
 	}
 
 	private static void CheckPropertyValueMismatch(MemberExpression memberExp, ConstantExpression constant1) {
@@ -147,10 +155,6 @@ internal class FilterBuilder {
 		}
 
 		return constant != null && constant.Value != null ? constant.Value.GetType() : null;
-	}
-	private static MemberExpression GetParentMember(ParameterExpression param, string memberName) {
-		var parentName = memberName[..memberName.IndexOf('.')];
-		return param.GetMemberExpression(parentName);
 	}
 
 	#endregion Private Methods

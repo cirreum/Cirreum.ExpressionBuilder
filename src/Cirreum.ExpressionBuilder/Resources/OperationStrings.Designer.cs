@@ -61,6 +61,33 @@ namespace Cirreum.ExpressionBuilder.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Between.
+        /// </summary>
+        public static string Between {
+            get {
+                return ResourceManager.GetString("Between", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Contains.
+        /// </summary>
+        public static string Contains {
+            get {
+                return ResourceManager.GetString("Contains", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Does not contain.
+        /// </summary>
+        public static string DoesNotContain {
+            get {
+                return ResourceManager.GetString("DoesNotContain", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Ends with.
         /// </summary>
         public static string EndsWith {
@@ -93,6 +120,15 @@ namespace Cirreum.ExpressionBuilder.Resources {
         public static string GreaterThanOrEqualTo {
             get {
                 return ResourceManager.GetString("GreaterThanOrEqualTo", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to In.
+        /// </summary>
+        public static string In {
+            get {
+                return ResourceManager.GetString("In", resourceCulture);
             }
         }
         
@@ -174,6 +210,15 @@ namespace Cirreum.ExpressionBuilder.Resources {
         public static string NotEqualTo {
             get {
                 return ResourceManager.GetString("NotEqualTo", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Not in.
+        /// </summary>
+        public static string NotIn {
+            get {
+                return ResourceManager.GetString("NotIn", resourceCulture);
             }
         }
         

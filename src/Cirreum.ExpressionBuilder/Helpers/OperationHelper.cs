@@ -116,7 +116,8 @@ public static class OperationHelper {
 
 		supportedOperators.AddRange(Operators.Where(o => o.TypeGroup.HasFlag(typeGroup) && !o.SupportsLists && o.Active));
 
-		if (underlyingNullableType != null) {
+		// A statement for any enum, nullable or not, is written with the type Enum.
+		if (underlyingNullableType != null || type == typeof(Enum)) {
 			supportedOperators.AddRange(Operators.Where(o => o.TypeGroup.HasFlag(TypeGroup.Nullable) && !o.SupportsLists && o.Active));
 		}
 

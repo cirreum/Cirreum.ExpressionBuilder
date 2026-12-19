@@ -14,11 +14,11 @@ public class LessThanOrEqualTo : OperatorBase {
 
 	/// <inheritdoc />
 	public override Expression GetExpression(MemberExpression member, ConstantExpression constant1, ConstantExpression constant2) {
-		return Expression.LessThanOrEqual(member, constant1);
+		return constant1.Value is null ? MatchesNothing : Expression.LessThanOrEqual(member, constant1);
 	}
 
 	public override Expression GetExpression(Expression member, ConstantExpression constant1, ConstantExpression constant2) {
-		return Expression.LessThanOrEqual(member, constant1);
+		return constant1.Value is null ? MatchesNothing : Expression.LessThanOrEqual(member, constant1);
 	}
 
 }

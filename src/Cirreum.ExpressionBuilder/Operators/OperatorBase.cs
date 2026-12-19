@@ -1,4 +1,4 @@
-﻿namespace Cirreum.ExpressionBuilder;
+namespace Cirreum.ExpressionBuilder;
 
 using Cirreum.ExpressionBuilder.Common;
 using Cirreum.ExpressionBuilder.Interfaces;
@@ -26,6 +26,9 @@ public abstract class OperatorBase(
 	bool expectNullValues = false
 ) : IOperator
   , IEquatable<IOperator> {
+
+	// The result of a comparison with a blank value.
+	private protected static readonly Expression MatchesNothing = Expression.Constant(false);
 
 	/// <inheritdoc />
 	public string Name { get; } = name;

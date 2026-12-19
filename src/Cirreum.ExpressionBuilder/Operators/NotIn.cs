@@ -1,4 +1,4 @@
-﻿namespace Cirreum.ExpressionBuilder;
+namespace Cirreum.ExpressionBuilder;
 
 using Cirreum.ExpressionBuilder.Common;
 using System;
@@ -21,10 +21,7 @@ public class NotIn : OperatorBase {
 			throw new ArgumentException("The 'NotIn' operation only supports lists as parameters.");
 		}
 
-		var type = constant1.Value.GetType();
-		var inInfo = type.GetMethod("Contains", [type.GetGenericArguments()[0]])!;
-		var contains = Expression.Call(constant1, inInfo, member);
-		return Expression.Not(contains);
+		return Expression.Not(member.IsIn(constant1));
 
 	}
 

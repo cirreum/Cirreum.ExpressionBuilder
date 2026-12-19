@@ -49,7 +49,7 @@ public class PropertyCollection : IPropertyCollection {
 	/// <returns></returns>
 	public Property? this[string propertyId] {
 		get {
-			return this.Properties.FirstOrDefault(p => p.Id.Equals(propertyId));
+			return this.Properties.FirstOrDefault(p => p.Id.Equals(propertyId)) ?? this.FindByPath(propertyId);
 		}
 	}
 
@@ -86,6 +86,36 @@ public class PropertyCollection : IPropertyCollection {
 		return this.Properties;
 	}
 
+	// Each type is listed only once, which keeps a type that contains itself finite. Follow the path for the rest.
+	private Property? FindByPath(string propertyId) {
+
+		MemberInfo? member = null;
+		var type = this.Type;
+
+		foreach (var name in propertyId.Split('.')) {
+			if (member is not null && IsValue(type)) {
+				return null;
+			}
+			const BindingFlags bindingFlags = BindingFlags.Public | BindingFlags.Instance;
+			member = type.GetMember(name, MemberTypes.Property | MemberTypes.Field, bindingFlags).FirstOrDefault();
+			if (member is null) {
+				return null;
+			}
+			type = GetMemberType(member);
+		}
+
+		if (member is null || !IsValue(type)) {
+			return null;
+		}
+
+		return new Property(
+			propertyId,
+			this.ResourceManager?.GetString(GetPropertyResourceName(propertyId)) ?? member.Name,
+			member);
+	}
+
+	private static bool IsValue(Type type) => type.IsValueType || type == typeof(string);
+
 	private static string GetPropertyResourceName(string propertyConventionName) {
 		return propertyConventionName
 									.Replace("[", "_")
@@ -121,7 +151,7 @@ public class PropertyCollection : IPropertyCollection {
 
 		var memberType = GetMemberType(member);
 
-		if (memberType.IsValueType || memberType == typeof(string)) {
+		if (IsValue(memberType)) {
 			return [
 				new Property(member.Name, member.Name, member)
 			];
