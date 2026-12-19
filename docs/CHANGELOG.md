@@ -8,6 +8,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) — [SemVer](ht
 
 ## [Unreleased]
 
+## [1.0.109] - 2026-12-19
+
 ### Fixed
 
 - `IsNullOrWhiteSpace` matches text made only of white space, and `IsNotNullNorWhiteSpace` no longer does.
