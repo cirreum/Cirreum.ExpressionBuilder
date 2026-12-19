@@ -1,4 +1,4 @@
-﻿namespace Cirreum.ExpressionBuilder.Exceptions;
+namespace Cirreum.ExpressionBuilder.Exceptions;
 
 using System;
 
@@ -11,7 +11,6 @@ using System;
 /// <param name="memberName">Property or field name.</param>
 /// <param name="memberType">Property or field type.</param>
 /// <param name="constantType">Type of the constant which value tried to be attributed to the property or field.</param>
-[Serializable]
 public class PropertyValueTypeMismatchException(string memberName, string memberType, string constantType) : Exception {
 
 	/// <summary>

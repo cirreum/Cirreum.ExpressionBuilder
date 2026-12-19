@@ -1,4 +1,4 @@
-﻿namespace Cirreum.ExpressionBuilder;
+namespace Cirreum.ExpressionBuilder;
 
 using Cirreum.ExpressionBuilder.Common;
 using System;
@@ -24,10 +24,6 @@ public class EndsWith : OperatorBase {
 
 		return Expression.Call(member, endsWithMethod, constant, stringComparison)
 			   .AddNullCheck(member);
-	}
-
-	public override Expression GetExpression(Expression member, ConstantExpression constant1, ConstantExpression constant2) {
-		throw new NotImplementedException("Verify the parameters.");
 	}
 
 }

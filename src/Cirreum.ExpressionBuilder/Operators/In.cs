@@ -24,8 +24,4 @@ public class In : OperatorBase {
 
 	}
 
-	public override Expression GetExpression(Expression member, ConstantExpression constant1, ConstantExpression constant2) {
-		throw new NotImplementedException("Verify the parameters.");
-	}
-
 }

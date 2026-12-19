@@ -8,6 +8,30 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) — [SemVer](ht
 
 ## [Unreleased]
 
+### Added
+
+- `GreaterThan`, `GreaterThanOrEqualTo`, `LessThan`, `LessThanOrEqualTo` and `Between` support `DateOnly`, `TimeOnly` and
+  `TimeSpan`.
+- `EqualTo` and `NotEqualTo` accept `null` for text, and compare with it. They threw.
+
+### Changed
+
+- Targets `net11.0`.
+- `NotEqualTo`, `DoesNotContain` and `NotIn` match a property without a value: one that is `null`, or that belongs to an
+  object that is `null`. They left those rows out.
+- `In` matches a nullable property without a value when the list contains `null`, and `NotIn` then does not. Text already
+  worked this way.
+- A custom operator with `ExpectNullValues` matches a nullable property without a value even when it takes a value itself.
+- `char` supports only `EqualTo` and `NotEqualTo`. The text operators threw for it.
+- `Filter.ToString()` shows how groups are combined, and leaves out a group without statements.
+
+### Removed
+
+- The `GetExpression` overload of `IOperator` and `OperatorBase` that takes an `Expression`. Nothing called it. A custom
+  operator now implements one method.
+- `IOperatorHelper`, which nothing implemented or used.
+- `[Serializable]` from `Filter`, `FilterStatement` and the exceptions.
+
 ## [1.0.109] - 2026-12-19
 
 ### Fixed

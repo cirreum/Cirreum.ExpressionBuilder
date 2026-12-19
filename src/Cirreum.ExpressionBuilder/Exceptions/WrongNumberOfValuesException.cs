@@ -1,4 +1,4 @@
-﻿namespace Cirreum.ExpressionBuilder.Exceptions;
+namespace Cirreum.ExpressionBuilder.Exceptions;
 
 using Cirreum.ExpressionBuilder.Interfaces;
 using System;
@@ -10,7 +10,6 @@ using System;
 /// Initializes a new instance of the <see cref="WrongNumberOfValuesException" /> class.
 /// </remarks>
 /// <param name="operation">Operation used.</param>
-[Serializable]
 public class WrongNumberOfValuesException(IOperator operation) : Exception {
 
 	/// <summary>

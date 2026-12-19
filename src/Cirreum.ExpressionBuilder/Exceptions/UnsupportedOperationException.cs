@@ -1,4 +1,4 @@
-﻿namespace Cirreum.ExpressionBuilder.Exceptions;
+namespace Cirreum.ExpressionBuilder.Exceptions;
 
 using Cirreum.ExpressionBuilder.Interfaces;
 using System;
@@ -11,7 +11,6 @@ using System;
 /// </remarks>
 /// <param name="operation">Operation used.</param>
 /// <param name="typeName">Name of the type.</param>
-[Serializable]
 public class UnsupportedOperationException(IOperator operation, String typeName) : Exception {
 
 	/// <summary>

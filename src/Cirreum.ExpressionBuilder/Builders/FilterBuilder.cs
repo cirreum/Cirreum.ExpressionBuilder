@@ -4,14 +4,13 @@ using Cirreum.ExpressionBuilder.Common;
 using Cirreum.ExpressionBuilder.Exceptions;
 using Cirreum.ExpressionBuilder.Interfaces;
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using System.Linq.Expressions;
 using System.Reflection;
 
 internal class FilterBuilder {
-
-	#region Public Methods
 
 	public static Expression<Func<T, bool>> GetExpression<T>(IFilter filter) {
 
@@ -46,10 +45,6 @@ internal class FilterBuilder {
 		var resultExpr = Expression.AndAlso(Expression.NotEqual(subParam, Expression.Constant(null)), expr);
 		return GetSafePropertyMember(param, parentName, resultExpr);
 	}
-
-	#endregion Public Methods
-
-	#region Private Methods
 
 	private static Expression? GetPartialExpression(ParameterExpression param, ref Connector connector, IEnumerable<IFilterStatement> statementGroup) {
 
@@ -100,12 +95,12 @@ internal class FilterBuilder {
 
 	private static Expression GetExpression(ParameterExpression param, IFilterStatement statement, string? propertyName = null) {
 
-		Expression? resultExpr = null;
 		var memberName = propertyName ?? statement.PropertyId;
 		var member = param.GetMemberExpression(memberName);
 
+		MemberExpression? hasValue = null;
 		if (Nullable.GetUnderlyingType(member.Type) != null && statement.Value != null) {
-			resultExpr = Expression.Property(member, "HasValue");
+			hasValue = Expression.Property(member, "HasValue");
 			member = Expression.Property(member, "Value");
 		}
 
@@ -114,12 +109,27 @@ internal class FilterBuilder {
 
 		CheckPropertyValueMismatch(member, constant1);
 
-		var safeStringExpression = statement.Operator.GetExpression(member, constant1, constant2);
-		resultExpr = resultExpr != null ? Expression.AndAlso(resultExpr, safeStringExpression) : safeStringExpression;
+		var matchesNull = MatchesNull(statement);
+		var resultExpr = statement.Operator.GetExpression(member, constant1, constant2);
+		if (hasValue != null) {
+			resultExpr = matchesNull
+				? Expression.OrElse(Expression.Not(hasValue), resultExpr)
+				: Expression.AndAlso(hasValue, resultExpr);
+		}
 
-		return statement.Operator.ExpectNullValues
+		return matchesNull
 			? AcceptNullParents(param, memberName, resultExpr)
 			: GetSafePropertyMember(param, memberName, resultExpr);
+	}
+
+	private static bool MatchesNull(IFilterStatement statement) {
+		var expectsNull = statement.Operator.ExpectNullValues;
+		return statement.Value switch {
+			// "In" matches null when the list contains it, and "NotIn" when it does not.
+			IList list => expectsNull != list.Contains(null),
+			null => expectsNull && statement.Operator.NumberOfValues == 0,
+			_ => expectsNull
+		};
 	}
 
 	// The value counts as null when anything above it is.
@@ -156,7 +166,5 @@ internal class FilterBuilder {
 
 		return constant != null && constant.Value != null ? constant.Value.GetType() : null;
 	}
-
-	#endregion Private Methods
 
 }

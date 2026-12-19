@@ -32,10 +32,10 @@ public static class OperationHelper {
 			.Select(t => (IOperator)Activator.CreateInstance(t)!);
 		_operators = new HashSet<IOperator>(operatorsFound, new OperationEqualityComparer());
 		_typeGroups = new Dictionary<TypeGroup, HashSet<Type>> {
-			{ TypeGroup.Text, new HashSet<Type> { typeof(string), typeof(char) } },
+			{ TypeGroup.Text, new HashSet<Type> { typeof(string) } },
 			{ TypeGroup.Number, new HashSet<Type> { typeof(int), typeof(uint), typeof(byte), typeof(sbyte), typeof(short), typeof(ushort), typeof(long), typeof(ulong), typeof(Single), typeof(double), typeof(decimal) } },
 			{ TypeGroup.Boolean, new HashSet<Type> { typeof(bool) } },
-			{ TypeGroup.Date, new HashSet<Type> { typeof(DateTimeOffset), typeof(DateTime) } },
+			{ TypeGroup.Date, new HashSet<Type> { typeof(DateTimeOffset), typeof(DateTime), typeof(DateOnly), typeof(TimeOnly), typeof(TimeSpan) } },
 			{ TypeGroup.Nullable, new HashSet<Type> { typeof(Nullable<>), typeof(string) } }
 		};
 	}

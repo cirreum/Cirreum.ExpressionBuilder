@@ -13,6 +13,11 @@ public sealed class OperationHelperTests {
 	}
 
 	[Fact]
+	public void A_character_is_offered_only_the_operators_that_work_for_it() {
+		OperationHelper.SupportedOperators(typeof(char)).Should().BeEquivalentTo([Operators.EqualTo, Operators.NotEqualTo]);
+	}
+
+	[Fact]
 	public void Null_checks_are_offered_where_a_value_can_be_null() {
 		OperationHelper.SupportedOperators(typeof(Color?)).Should().Contain(Operators.IsNull);
 		OperationHelper.SupportedOperators(typeof(Enum)).Should().Contain(Operators.IsNull);

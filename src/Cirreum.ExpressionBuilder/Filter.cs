@@ -1,4 +1,4 @@
-﻿namespace Cirreum.ExpressionBuilder;
+namespace Cirreum.ExpressionBuilder;
 
 using Cirreum.ExpressionBuilder.Builders;
 using Cirreum.ExpressionBuilder.Common;
@@ -11,7 +11,6 @@ using System.Linq;
 /// Aggregates <see cref="FilterStatement{TPropertyType}" /> and build them into a LINQ expression.
 /// </summary>
 /// <typeparam name="TClass"></typeparam>
-[Serializable]
 public class Filter<TClass> : IFilter {
 
 	private readonly List<List<IFilterStatement>> _statements;
@@ -172,8 +171,13 @@ public class Filter<TClass> : IFilter {
 		var result = new System.Text.StringBuilder();
 		var lastConnector = Connector.And;
 
-		foreach (var statementGroup in this._statements) {
-			if (this._statements.Count > 1) {
+		var groups = this._statements.Where(g => g.Count > 0).ToList();
+
+		foreach (var statementGroup in groups) {
+			if (result.Length > 0) {
+				result.Append(" " + lastConnector + " ");
+			}
+			if (groups.Count > 1) {
 				result.Append('(');
 			}
 
@@ -188,7 +192,7 @@ public class Filter<TClass> : IFilter {
 			}
 
 			result.Append(groupResult.ToString().Trim());
-			if (this._statements.Count > 1) {
+			if (groups.Count > 1) {
 				result.Append(')');
 			}
 		}

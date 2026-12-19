@@ -1,4 +1,4 @@
-﻿namespace Cirreum.ExpressionBuilder;
+namespace Cirreum.ExpressionBuilder;
 
 using Cirreum.ExpressionBuilder.Common;
 using System;
@@ -16,10 +16,6 @@ public class IsNotNull : OperatorBase {
 	/// <inheritdoc />
 	public override Expression GetExpression(MemberExpression member, ConstantExpression constant1, ConstantExpression constant2) {
 		return Expression.NotEqual(member, Expression.Constant(null));
-	}
-
-	public override Expression GetExpression(Expression member, ConstantExpression constant1, ConstantExpression constant2) {
-		throw new NotImplementedException("Verify the parameters.");
 	}
 
 }

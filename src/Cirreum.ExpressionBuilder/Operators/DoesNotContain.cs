@@ -1,4 +1,4 @@
-﻿namespace Cirreum.ExpressionBuilder;
+namespace Cirreum.ExpressionBuilder;
 
 using Cirreum.ExpressionBuilder.Common;
 using System;
@@ -15,7 +15,7 @@ public class DoesNotContain : OperatorBase {
 
 	/// <inheritdoc />
 	public DoesNotContain()
-		: base("DoesNotContain", 1, TypeGroup.Text) { }
+		: base("DoesNotContain", 1, TypeGroup.Text, expectNullValues: true) { }
 
 	/// <inheritdoc />
 	public override Expression GetExpression(MemberExpression member, ConstantExpression constant1, ConstantExpression constant2) {
@@ -23,12 +23,8 @@ public class DoesNotContain : OperatorBase {
 		Expression constant = constant1;
 
 		return Expression.Not(Expression.Call(member, stringContainsMethod, constant, stringComparison))
-			   .AddNullCheck(member);
+			   .OrNull(member);
 
-	}
-
-	public override Expression GetExpression(Expression member, ConstantExpression constant1, ConstantExpression constant2) {
-		throw new NotImplementedException("Verify the parameters.");
 	}
 
 }

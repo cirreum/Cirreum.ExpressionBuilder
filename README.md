@@ -3,6 +3,7 @@
 [![NuGet Version](https://img.shields.io/nuget/v/Cirreum.ExpressionBuilder.svg?style=flat-square)](https://www.nuget.org/packages/Cirreum.ExpressionBuilder/)
 [![NuGet Downloads](https://img.shields.io/nuget/dt/Cirreum.ExpressionBuilder.svg?style=flat-square)](https://www.nuget.org/packages/Cirreum.ExpressionBuilder/)
 [![GitHub Release](https://img.shields.io/github/v/release/cirreum/Cirreum.ExpressionBuilder?style=flat-square)](https://github.com/cirreum/Cirreum.ExpressionBuilder/releases)
+[![.NET](https://img.shields.io/badge/.NET-11.0-003D8F?style=flat-square)](https://dotnet.microsoft.com/)
 
 A powerful, fluent C# library for dynamically building LINQ expressions and lambda functions. Build complex queries programmatically from property names and values known only at run time.
 
@@ -75,7 +76,7 @@ Text is compared without regard to case, except by `IsEmpty`, `IsNotEmpty`, `In`
 - `IsNull`, `IsNotNull`
 - `IsNullOrWhiteSpace`, `IsNotNullNorWhiteSpace`
 
-### Numeric/Date Operations
+### Numeric, Date and Time Operations
 
 - `EqualTo`, `NotEqualTo`
 - `GreaterThan`, `GreaterThanOrEqualTo`
@@ -83,7 +84,10 @@ Text is compared without regard to case, except by `IsEmpty`, `IsNotEmpty`, `In`
 - `Between`
 
 A range comparison (`GreaterThan`, `LessThan`, `Between` and so on) with a blank (`null`) value matches nothing.
-`NotEqualTo` and `DoesNotContain` leave out a row whose own value is `null`.
+
+`NotEqualTo`, `DoesNotContain` and `NotIn` match a property without a value: one that is `null`, or that belongs to an
+object that is `null`. To leave those out, add `.And.By("Name", Operators.IsNotNull)`. `In` and `NotIn` treat a `null` in the list
+like any other value.
 
 ### Collection Operations
 
@@ -150,9 +154,6 @@ public class IsMultipleOf : OperatorBase
     public IsMultipleOf() : base("IsMultipleOf", 1, TypeGroup.Number) { }
 
     public override Expression GetExpression(MemberExpression member, ConstantExpression constant1, ConstantExpression constant2) =>
-        this.GetExpression((Expression)member, constant1, constant2);
-
-    public override Expression GetExpression(Expression member, ConstantExpression constant1, ConstantExpression constant2) =>
         Expression.Equal(
             Expression.Modulo(member, constant1),
             Expression.Constant(Convert.ChangeType(0, member.Type)));

@@ -1,4 +1,4 @@
-﻿namespace Cirreum.ExpressionBuilder;
+namespace Cirreum.ExpressionBuilder;
 
 using Cirreum.ExpressionBuilder.Common;
 using System;
@@ -22,21 +22,10 @@ public class EqualTo : OperatorBase {
 
 		Expression constant = constant1;
 
-		if (member.Type == typeof(string)) {
+		if (member.Type == typeof(string) && constant1.Value is not null) {
 			return Expression
 				.Call(member, equalsMethod, constant, stringComparison)
 				.AddNullCheck(member);
-		}
-
-		return Expression.Equal(member, constant);
-	}
-
-	public override Expression GetExpression(Expression member, ConstantExpression constant1, ConstantExpression constant2) {
-
-		Expression constant = constant1;
-
-		if (member.Type == typeof(string)) {
-			throw new ArgumentException("Verify the parameters.");
 		}
 
 		return Expression.Equal(member, constant);

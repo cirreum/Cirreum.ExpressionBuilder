@@ -1,4 +1,4 @@
-﻿namespace Cirreum.ExpressionBuilder.Interfaces;
+namespace Cirreum.ExpressionBuilder.Interfaces;
 
 using Cirreum.ExpressionBuilder.Common;
 using System.ComponentModel.DataAnnotations;
@@ -36,7 +36,7 @@ public interface IOperator {
 	bool SupportsLists { get; }
 
 	/// <summary>
-	/// Determines if this operation expects nulls to happen within its values.
+	/// Determines if this operation matches a property whose value, or an object above it, is null.
 	/// </summary>
 	bool ExpectNullValues { get; }
 
@@ -48,15 +48,6 @@ public interface IOperator {
 	/// <param name="constant2">The operation's second constant value.</param>
 	/// <returns></returns>
 	Expression GetExpression(MemberExpression member, ConstantExpression constant1, ConstantExpression constant2);
-
-	/// <summary>
-	/// Returns the expression generated through this operation.
-	/// </summary>
-	/// <param name="member">expression</param>
-	/// <param name="constant1">The operation's first constant value.</param>
-	/// <param name="constant2">The operation's second constant value.</param>
-	/// <returns></returns>
-	Expression GetExpression(Expression member, ConstantExpression constant1, ConstantExpression constant2);
 
 	/// <summary>
 	/// Returns a string representation of the operation.

@@ -1,4 +1,4 @@
-﻿namespace Cirreum.ExpressionBuilder;
+namespace Cirreum.ExpressionBuilder;
 
 using Cirreum.ExpressionBuilder.Common;
 using System;
@@ -18,10 +18,6 @@ public class IsNullOrWhiteSpace : OperatorBase {
 		return Expression.OrElse(
 			Expression.Equal(member, Expression.Constant(null)),
 			Expression.Equal(member.Trimmed(), Expression.Constant(string.Empty)));
-	}
-
-	public override Expression GetExpression(Expression member, ConstantExpression constant1, ConstantExpression constant2) {
-		throw new NotImplementedException("Verify the parameters.");
 	}
 
 }

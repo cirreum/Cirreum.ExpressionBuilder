@@ -16,7 +16,7 @@ using System.Linq.Expressions;
 /// <param name="typeGroups">TypeGroup(s) which the operation supports.</param>
 /// <param name="active">Determines if the operation is active.</param>
 /// <param name="supportsLists">Determines if the operation supports arrays.</param>
-/// <param name="expectNullValues"></param>
+/// <param name="expectNullValues">Determines if the operation matches a property without a value.</param>
 public abstract class OperatorBase(
 	string name,
 	int numberOfValues,
@@ -50,8 +50,6 @@ public abstract class OperatorBase(
 
 	/// <inheritdoc />
 	public abstract Expression GetExpression(MemberExpression member, ConstantExpression constant1, ConstantExpression constant2);
-	public abstract Expression GetExpression(Expression member, ConstantExpression constant1, ConstantExpression constant2);
-
 	/// <inheritdoc />
 	public override int GetHashCode() {
 		return (this.Name != null ? this.Name.GetHashCode() : 0);

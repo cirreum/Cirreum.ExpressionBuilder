@@ -35,6 +35,9 @@ public static class CommonExtensionMethods {
 		return Expression.AndAlso(memberIsNotNull, expression);
 	}
 
+	internal static Expression OrNull(this Expression expression, MemberExpression member) =>
+		Expression.OrElse(Expression.Equal(member, Expression.Constant(null)), expression);
+
 	// Trim is used because query providers translate it.
 	internal static MethodCallExpression Trimmed(this MemberExpression member) =>
 		Expression.Call(member, typeof(string).GetMethod(nameof(string.Trim), Type.EmptyTypes)!);

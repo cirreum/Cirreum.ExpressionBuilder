@@ -1,4 +1,4 @@
-﻿namespace Cirreum.ExpressionBuilder;
+namespace Cirreum.ExpressionBuilder;
 
 using Cirreum.ExpressionBuilder.Common;
 using Cirreum.ExpressionBuilder.Exceptions;
@@ -10,7 +10,6 @@ using System.Collections.Generic;
 /// <summary>
 /// Defines how a property should be filtered.
 /// </summary>
-[Serializable]
 public class FilterStatement<TPropertyType> : IFilterStatement {
 
 	/// <summary>

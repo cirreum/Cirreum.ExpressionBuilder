@@ -6,7 +6,7 @@ using Cirreum.ExpressionBuilder.Interfaces;
 public sealed class FilterTests {
 
 	private static readonly Person[] People = [
-		new() { Id = "a", Name = "Bob", Quantity = 5, Score = 5, Color = Color.Red },
+		new() { Id = "a", Name = "Bob", Quantity = 5, Score = 5, Color = Color.Red, Born = new(2000, 6, 1), Starts = new(10, 0), Took = TimeSpan.FromMinutes(5) },
 		new() { Id = "b", Joined = new DateTime(2026, 1, 1) },
 		new() { Id = "c", Name = "", Quantity = 1, Score = 0, Color = Color.Blue, Home = new() },
 		new() {
@@ -30,11 +30,13 @@ public sealed class FilterTests {
 
 	[Theory]
 	[InlineData("EqualTo", "bob", "a")]
-	[InlineData("NotEqualTo", "bob", "cde")]
+	[InlineData("NotEqualTo", "bob", "bcde")]
 	[InlineData("Contains", "BOB", "ae")]
-	[InlineData("DoesNotContain", "bob", "cd")]
+	[InlineData("DoesNotContain", "bob", "bcd")]
 	[InlineData("StartsWith", "bob", "ae")]
 	[InlineData("EndsWith", "by", "e")]
+	[InlineData("EqualTo", null, "b")]
+	[InlineData("NotEqualTo", null, "acde")]
 	[InlineData("IsNull", null, "b")]
 	[InlineData("IsNotNull", null, "acde")]
 	[InlineData("IsEmpty", null, "c")]
@@ -47,11 +49,13 @@ public sealed class FilterTests {
 
 	[Theory]
 	[InlineData("EqualTo", 5, "a")]
-	[InlineData("NotEqualTo", 5, "cde")]
+	[InlineData("NotEqualTo", 5, "bcde")]
 	[InlineData("GreaterThan", 5, "de")]
 	[InlineData("GreaterThanOrEqualTo", 5, "ade")]
 	[InlineData("LessThan", 5, "c")]
 	[InlineData("LessThanOrEqualTo", 5, "ac")]
+	[InlineData("EqualTo", null, "b")]
+	[InlineData("NotEqualTo", null, "acde")]
 	[InlineData("IsNull", null, "b")]
 	[InlineData("IsNotNull", null, "acde")]
 	public void Nullable_numbers(string operation, int? value, string expected) {
@@ -90,8 +94,42 @@ public sealed class FilterTests {
 		Matches("Score", Operators.In, new[] { 5, 9 }).Should().Be("ad");
 		Matches("Score", Operators.In, new int?[] { 5, 9 }).Should().Be("ad");
 		Matches("Quantity", Operators.NotIn, new int?[] { 5, 9 }).Should().Be("bce");
-		Matches("Score", Operators.NotIn, new[] { 5, 9 }).Should().Be("ce");
-		Matches("Score", Operators.NotIn, new int?[] { 5, 9 }).Should().Be("ce");
+		Matches("Score", Operators.NotIn, new[] { 5, 9 }).Should().Be("bce");
+		Matches("Score", Operators.NotIn, new int?[] { 5, 9 }).Should().Be("bce");
+	}
+
+	[Fact]
+	public void A_list_can_contain_null() {
+		Matches("Score", Operators.In, new int?[] { 5, null }).Should().Be("ab");
+		Matches("Score", Operators.NotIn, new int?[] { 5, null }).Should().Be("cde");
+		Matches("Name", Operators.In, new[] { "Bob", null }).Should().Be("ab");
+		Matches("Name", Operators.NotIn, new[] { "Bob", null }).Should().Be("cde");
+		Matches("Name", Operators.NotIn, new[] { "Bob" }).Should().Be("bcde");
+	}
+
+	[Fact]
+	public void A_negative_operator_matches_a_nested_value_that_is_missing() {
+		Matches("Home.City", Operators.NotEqualTo, "rome").Should().Be("abce");
+		Matches("Home.City", Operators.DoesNotContain, "rom").Should().Be("abce");
+		Matches("Home.City", Operators.NotIn, new[] { "Rome" }).Should().Be("abce");
+		Matches("Home.Region.Code", Operators.NotEqualTo, "x").Should().Be("abce");
+		Matches<string>("Home.City", Operators.NotEqualTo, null).Should().Be("d");
+		Matches<Enum>("Color", Operators.NotEqualTo, Color.Red).Should().Be("bcde");
+	}
+
+	[Fact]
+	public void Dates_times_and_durations_can_be_compared() {
+		Matches("Born", Operators.Between, new DateOnly(2000, 1, 1), new DateOnly(2000, 12, 31)).Should().Be("a");
+		Matches("Starts", Operators.GreaterThan, new TimeOnly(9, 0)).Should().Be("a");
+		Matches<TimeSpan?>("Took", Operators.LessThan, TimeSpan.FromHours(1)).Should().Be("a");
+	}
+
+	[Fact]
+	public void The_text_shows_how_groups_are_combined() {
+		var filter = new Filter<Person>();
+		_ = filter.By("Id", Operators.EqualTo, "a").Or.By("Id", Operators.EqualTo, "d").Or.Group.By("Quantity", Operators.EqualTo, 9).And.Group;
+
+		filter.ToString().Should().Be("(Id EqualTo a Or Id EqualTo d) Or (Quantity EqualTo 9)");
 	}
 
 	[Fact]

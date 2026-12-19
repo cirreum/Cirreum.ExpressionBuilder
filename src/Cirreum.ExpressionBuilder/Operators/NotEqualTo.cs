@@ -1,4 +1,4 @@
-﻿namespace Cirreum.ExpressionBuilder;
+namespace Cirreum.ExpressionBuilder;
 
 using Cirreum.ExpressionBuilder.Common;
 using System;
@@ -15,27 +15,16 @@ public class NotEqualTo : OperatorBase {
 
 	/// <inheritdoc />
 	public NotEqualTo()
-		: base("NotEqualTo", 1, TypeGroup.Default | TypeGroup.Boolean | TypeGroup.Date | TypeGroup.Number | TypeGroup.Text) { }
+		: base("NotEqualTo", 1, TypeGroup.Default | TypeGroup.Boolean | TypeGroup.Date | TypeGroup.Number | TypeGroup.Text, expectNullValues: true) { }
 
 	/// <inheritdoc />
 	public override Expression GetExpression(MemberExpression member, ConstantExpression constant1, ConstantExpression constant2) {
 
 		Expression constant = constant1;
 
-		if (member.Type == typeof(string)) {
+		if (member.Type == typeof(string) && constant1.Value is not null) {
 			return Expression.Not(Expression.Call(member, equalsMethod, constant, stringComparison))
-				.AddNullCheck(member);
-		}
-
-		return Expression.NotEqual(member, constant);
-	}
-
-	public override Expression GetExpression(Expression member, ConstantExpression constant1, ConstantExpression constant2) {
-
-		Expression constant = constant1;
-
-		if (member.Type == typeof(string)) {
-			throw new ArgumentException("Verify the parameters.");
+				.OrNull(member);
 		}
 
 		return Expression.NotEqual(member, constant);

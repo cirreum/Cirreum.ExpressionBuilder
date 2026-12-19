@@ -32,15 +32,11 @@ public class PropertyCollection : IPropertyCollection {
 	/// </summary>
 	public int Count { get { return this.Properties.Count; } }
 
-	/// <summary>
-	///
-	/// </summary>
-	public object SyncRoot { get { throw new NotImplementedException(); } }
+	/// <inheritdoc />
+	public object SyncRoot => this;
 
-	/// <summary>
-	///
-	/// </summary>
-	public bool IsSynchronized { get { throw new NotImplementedException(); } }
+	/// <inheritdoc />
+	public bool IsSynchronized => false;
 
 	/// <summary>
 	/// Retrieves a property based on its Id.

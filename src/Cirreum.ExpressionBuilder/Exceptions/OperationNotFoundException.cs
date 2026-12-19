@@ -1,4 +1,4 @@
-﻿namespace Cirreum.ExpressionBuilder.Exceptions;
+namespace Cirreum.ExpressionBuilder.Exceptions;
 
 using System;
 
@@ -9,7 +9,6 @@ using System;
 /// Initializes a new instance of the <see cref="OperationNotFoundException" /> class.
 /// </remarks>
 /// <param name="operationName">Name of the operation that was intended to be instantiated.</param>
-[Serializable]
 public class OperationNotFoundException(string operationName) : Exception {
 
 	/// <summary>
